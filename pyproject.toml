@@ -1,0 +1,58 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "vidaa-remote"
+version = "0.1.0"
+description = "Control a Hisense VIDAA TV over its local MQTT interface"
+readme = "README.md"
+requires-python = ">=3.11"
+license = { file = "LICENSE" }
+authors = [{ name = "Svonja06" }]
+keywords = ["vidaa", "hisense", "mqtt", "home-automation"]
+classifiers = [
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Home Automation",
+    "Typing :: Typed",
+]
+dependencies = [
+    "paho-mqtt>=2.1.0,<3",
+    "PyYAML>=6.0.1",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8",
+    "ruff>=0.8",
+]
+
+[project.scripts]
+vidaa = "vidaa.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/Svonja06/vidaa-remote"
+Repository = "https://github.com/Svonja06/vidaa-remote"
+Issues = "https://github.com/Svonja06/vidaa-remote/issues"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/vidaa"]
+
+[tool.ruff]
+target-version = "py311"
+line-length = 100
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "RUF"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["vidaa"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
