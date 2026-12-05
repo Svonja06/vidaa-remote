@@ -1,0 +1,36 @@
+# Copy this file to config.yaml and replace every <PLACEHOLDER>.
+# config.yaml, certs/, and tokens.json are gitignored. Do not commit them.
+
+# LAN address of the TV. A hostname from your own DNS is fine.
+host: "<LAN_IP>"
+port: 36669
+
+# Stable client identity used for MQTT. This is not a hardware address.
+# Leave the line out (or null) to generate one on first run. It is then
+# stored in the token file so later runs keep the same pairing.
+# uuid: "02:00:00:00:00:01"
+
+# Hardware addresses used only for Wake-on-LAN. Uncomment either or both.
+# ethernet_mac: "<MAC>"
+# wifi_mac: "<MAC>"
+wol_broadcast: "255.255.255.255"
+wol_port: 9
+
+# PEM client certificate the TV accepts. This repo does not ship one.
+cert: "certs/client.pem"
+key: "certs/client.key"
+# Optional trust anchor. When omitted, the TV certificate is not verified
+# (the broker uses a private CA and is reached by a LAN address).
+ca: null
+
+token_path: "tokens.json"
+
+# modern: current dynamic login plus access token (default)
+# legacy: earlier dynamic login
+# static: fixed login used by older firmware
+auth: modern
+
+# Seconds to wait for the TV to answer.
+timeout: 10
+# Refresh the access token when it is this close to expiring.
+refresh_margin_hours: 6
