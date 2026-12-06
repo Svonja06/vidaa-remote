@@ -1,5 +1,7 @@
 # vidaa-remote
 
+[![CI](https://github.com/Svonja06/vidaa-remote/actions/workflows/ci.yml/badge.svg)](https://github.com/Svonja06/vidaa-remote/actions/workflows/ci.yml)
+
 A Python library and `vidaa` command for a Hisense VIDAA TV on the local network: pairing, access-token refresh, power, Wake-on-LAN, volume, remote keys, inputs, apps, and state.
 
 This is a **local-network remote, not a jailbreak**. It talks to the TV's own MQTT broker. It does not root the set, bypass DRM, or ship exploit tooling, certificates, or tokens.
@@ -168,10 +170,10 @@ Replies arrive on `/remoteapp/mobile/{client_id}/{service}/data/...`. Unsolicite
 python -m pip install -e ".[dev]"
 python -m ruff check .
 python -m ruff format --check .
-python -m pytest
+python -m pytest --cov=vidaa --cov-report=term-missing --cov-fail-under=82
 ```
 
-The tests use an in-process fake of the broker and a stand-in for the paho client. They do not contact a TV. GitHub Actions runs ruff and pytest on Python 3.11 and 3.12.
+The tests use an in-process fake of the broker and a stand-in for the paho client. They do not contact a TV. `pytest-cov` is installed with the `dev` extra. GitHub Actions runs ruff and that pytest command on Python 3.11, 3.12, and 3.13, and fails the job when coverage of `vidaa` is below 82%.
 
 ## Credits
 
