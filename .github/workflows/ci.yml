@@ -13,7 +13,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        python-version: ["3.11", "3.12"]
+        python-version: ["3.11", "3.12", "3.13"]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -26,4 +26,4 @@ jobs:
       - name: Format
         run: python -m ruff format --check .
       - name: Test
-        run: python -m pytest
+        run: python -m pytest --cov=vidaa --cov-report=term-missing --cov-fail-under=82
