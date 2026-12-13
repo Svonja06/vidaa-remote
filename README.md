@@ -1,6 +1,7 @@
 # vidaa-remote
 
 [![CI](https://github.com/Svonja06/vidaa-remote/actions/workflows/ci.yml/badge.svg)](https://github.com/Svonja06/vidaa-remote/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/Svonja06/vidaa-remote)](https://github.com/Svonja06/vidaa-remote/releases)
 
 A Python library and `vidaa` command for a Hisense VIDAA TV on the local network: pairing, access-token refresh, power, Wake-on-LAN, volume, remote keys, inputs, apps, and state.
 
@@ -178,6 +179,10 @@ The tests use an in-process fake of the broker and a stand-in for the paho clien
 ## Credits
 
 The protocol behavior is reimplemented from public research, principally Warren Rees's [VIDAA protocol analysis](https://github.com/warrenrees/pyvidaa/blob/master/VIDAA_PROTOCOL_ANALYSIS.md) in [pyvidaa](https://github.com/warrenrees/pyvidaa). The token-refresh topic and the "access token becomes the MQTT password" step are also described in public Home Assistant and [OpenHAB](https://community.openhab.org/t/hisense-tv-with-mqtt/153626) discussions. This repository does not vendor those projects, their certificates, or any capture files.
+
+## Changelog
+
+Notable changes are listed in [CHANGELOG.md](CHANGELOG.md). Pushing a `v*` tag that matches the version in `pyproject.toml` builds the sdist and wheel and creates a [GitHub Release](https://github.com/Svonja06/vidaa-remote/releases) with that changelog section and the built files attached. This project is not published to PyPI.
 
 ## License
 
