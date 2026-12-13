@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "vidaa-remote"
-version = "0.1.0"
+version = "0.2.0"
 description = "Control a Hisense VIDAA TV over its local MQTT interface"
 readme = "README.md"
 requires-python = ">=3.11"
