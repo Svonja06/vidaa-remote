@@ -10,6 +10,7 @@ import sys
 from dataclasses import asdict
 
 from vidaa.client import VidaaTV
+from vidaa.completion import SHELLS, render_completion
 from vidaa.config import VidaaConfig, default_config_path
 from vidaa.errors import VidaaError
 from vidaa.keys import normalize_key
@@ -63,6 +64,17 @@ def build_parser() -> argparse.ArgumentParser:
     launch.add_argument("name")
 
     commands.add_parser("info", help="Show pairing status and any device info the TV returns")
+
+    completion = commands.add_parser("completion", help="Print a bash or zsh completion script")
+    completion.add_argument("shell", choices=SHELLS)
+
+    for subparser in commands.choices.values():
+        subparser.add_argument(
+            "--json",
+            action="store_true",
+            default=argparse.SUPPRESS,
+            help="Print JSON",
+        )
     return parser
 
 
@@ -73,22 +85,38 @@ def main(argv: list[str] | None = None) -> int:
         level=logging.INFO if args.verbose else logging.WARNING,
         format="%(levelname)s %(message)s",
     )
+    if args.command == "completion":
+        return _cmd_completion(args, parser)
     problem = _precheck(args)
     if problem is not None:
-        print(problem, file=sys.stderr)
-        return 1
+        return _fail(args, problem)
     try:
         config = VidaaConfig.load(default_config_path(args.config))
         with VidaaTV(config) as tv:
             return _dispatch(args, tv)
     except VidaaError as exc:
-        print(str(exc), file=sys.stderr)
-        return 1
+        return _fail(args, str(exc))
     except OSError as exc:
-        print(f"Network error: {exc.strerror or exc}", file=sys.stderr)
-        return 1
+        return _fail(args, f"Network error: {exc.strerror or exc}")
     except KeyboardInterrupt:
         return 130
+
+
+def _cmd_completion(args: argparse.Namespace, parser: argparse.ArgumentParser) -> int:
+    script = render_completion(args.shell, parser)
+    if args.json:
+        print(json.dumps({"shell": args.shell, "script": script}, indent=2))
+    else:
+        sys.stdout.write(script if script.endswith("\n") else script + "\n")
+    return 0
+
+
+def _fail(args: argparse.Namespace, message: str) -> int:
+    if args.json:
+        print(json.dumps({"ok": False, "error": message}), file=sys.stderr)
+    else:
+        print(message, file=sys.stderr)
+    return 1
 
 
 def _precheck(args: argparse.Namespace) -> str | None:

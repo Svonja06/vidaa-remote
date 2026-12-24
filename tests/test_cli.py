@@ -156,6 +156,13 @@ def test_parser_accepts_the_command_set() -> None:
     assert args.config == "config.yaml"
 
 
+def test_parser_accepts_json_after_the_subcommand() -> None:
+    args = build_parser().parse_args(["volume", "12", "--json"])
+    assert args.command == "volume"
+    assert args.level == 12
+    assert args.json is True
+
+
 def test_invalid_arguments_fail_before_connecting(capsys: pytest.CaptureFixture[str]) -> None:
     assert main(["volume", "101"]) == 1
     assert "0 to 100" in capsys.readouterr().err
@@ -171,18 +178,68 @@ def test_missing_config(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> N
     assert "Config file not found" in capsys.readouterr().err
 
 
+@pytest.mark.parametrize("argv", [["--json", "state"], ["state", "--json"]])
 def test_json_state(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    argv: list[str],
+) -> None:
+    config = write_config(tmp_path)
+    monkeypatch.setattr("vidaa.cli.VidaaTV", lambda _config: StubTV(_config))
+    assert main(["-c", str(config.source_path), *argv]) == 0
+    payload = json.loads(capsys.readouterr().out)
+    assert payload["state"] == "livetv"
+    assert payload["volume"] == 10
+    assert payload["on"] is True
+
+
+def test_json_precheck_error_goes_to_stderr(capsys: pytest.CaptureFixture[str]) -> None:
+    assert main(["volume", "101", "--json"]) == 1
+    captured = capsys.readouterr()
+    payload = json.loads(captured.err)
+    assert payload["ok"] is False
+    assert "0 to 100" in payload["error"]
+    assert captured.out == ""
+
+
+def test_json_vidaa_error_goes_to_stderr(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
     capsys: pytest.CaptureFixture[str],
 ) -> None:
     config = write_config(tmp_path)
-    monkeypatch.setattr("vidaa.cli.VidaaTV", lambda _config: StubTV(_config))
-    assert main(["-c", str(config.source_path), "--json", "state"]) == 0
-    payload = json.loads(capsys.readouterr().out)
-    assert payload["state"] == "livetv"
-    assert payload["volume"] == 10
-    assert payload["on"] is True
+
+    class Broken(StubTV):
+        def get_state(self) -> TvState:
+            raise VidaaError("TV did not report state")
+
+    monkeypatch.setattr("vidaa.cli.VidaaTV", lambda _config: Broken(_config))
+    assert main(["-c", str(config.source_path), "--json", "state"]) == 1
+    captured = capsys.readouterr()
+    payload = json.loads(captured.err)
+    assert payload == {"ok": False, "error": "TV did not report state"}
+    assert captured.out == ""
+
+
+def test_json_oserror_goes_to_stderr(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    config = write_config(tmp_path)
+
+    def boom(_config: object) -> StubTV:
+        raise OSError("connection refused")
+
+    monkeypatch.setattr("vidaa.cli.VidaaTV", boom)
+    assert main(["-c", str(config.source_path), "state", "--json"]) == 1
+    captured = capsys.readouterr()
+    payload = json.loads(captured.err)
+    assert payload["ok"] is False
+    assert payload["error"].startswith("Network error:")
+    assert "connection refused" in payload["error"]
+    assert captured.out == ""
 
 
 def test_pair_command(
