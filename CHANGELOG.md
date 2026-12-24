@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `--json` before or after any subcommand, with structured JSON errors on stderr.
+- `vidaa completion bash` and `vidaa completion zsh`, generated from the live CLI.
+
 ## [0.2.0] - 2026-12-13
 
 ### Added

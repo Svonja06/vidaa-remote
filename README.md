@@ -100,13 +100,46 @@ vidaa launch Netflix        # matched against the installed list
 vidaa refresh
 vidaa info
 vidaa --json state
+vidaa state --json
+vidaa completion bash
 ```
 
 `power` toggles standby when the TV's MQTT broker is still running. A full power-off does not answer MQTT; use `wake`. On many sets, fast standby still reports `fake_sleep_0` and still accepts `KEY_POWER`.
 
 `launch` only starts an app the TV listed. Names, urls, and app ids all match. Source ids are model-specific; `vidaa sources` is the list that matters, not a fixed HDMI table.
 
+`--json` works before or after the subcommand (`vidaa --json state` and `vidaa state --json`). Successful commands keep their existing JSON payloads on stdout. When `--json` is set and a command fails, the CLI writes `{"ok": false, "error": "<message>"}` to stderr and still exits with code `1`.
+
 Add `-v` to log connection steps. Those logs do not include tokens or the MQTT password.
+
+## Shell completion
+
+`vidaa completion bash` and `vidaa completion zsh` print a script generated from the current command set, flags, and known remote keys. They do not read `config.yaml` or open a TV connection.
+
+One-off, in the current shell:
+
+```bash
+eval "$(vidaa completion bash)"
+```
+
+```zsh
+eval "$(vidaa completion zsh)"
+```
+
+Persistent install:
+
+```bash
+mkdir -p ~/.local/share/bash-completion/completions
+vidaa completion bash > ~/.local/share/bash-completion/completions/vidaa
+```
+
+```zsh
+mkdir -p ~/.zfunc
+vidaa completion zsh > ~/.zfunc/_vidaa
+# then add ~/.zfunc to $fpath and run compinit
+```
+
+`vidaa completion bash --json` prints `{"shell": "bash", "script": "..."}`. The default text output is what `eval` expects.
 
 ## Library
 
